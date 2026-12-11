@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -31,6 +32,7 @@ public class AutoInvisClient implements ClientModInitializer {
     private int cooldown = 0;
     private int drinkTicks = 0;
     private int previousSlot = -1;
+    private boolean announced = false;
 
     @Override
     public void onInitializeClient() {
@@ -58,7 +60,15 @@ public class AutoInvisClient implements ClientModInitializer {
         }
 
         MobEffectInstance effect = player.getEffect(MobEffects.INVISIBILITY);
-        if (effect == null || effect.isInfiniteDuration() || effect.getDuration() > THRESHOLD_TICKS) {
+        if (effect == null) {
+            announced = false;
+            return;
+        }
+        if (!announced) {
+            announced = true;
+            say(player, "Вижу невидимость, осталось " + (effect.getDuration() / 20) + " сек.");
+        }
+        if (effect.isInfiniteDuration() || effect.getDuration() > THRESHOLD_TICKS) {
             return;
         }
 
@@ -79,9 +89,11 @@ public class AutoInvisClient implements ClientModInitializer {
         }
 
         if (hand == null) {
+            say(player, "Зелье невидимости не найдено в хотбаре или во второй руке.");
             cooldown = COOLDOWN_TICKS; // no potion, don't rescan every tick
             return;
         }
+        say(player, "Пью зелье невидимости.");
 
         if (hand == InteractionHand.MAIN_HAND) {
             previousSlot = player.getInventory().getSelectedSlot();
@@ -111,6 +123,10 @@ public class AutoInvisClient implements ClientModInitializer {
             previousSlot = -1;
             cooldown = COOLDOWN_TICKS;
         }
+    }
+
+    private static void say(LocalPlayer player, String text) {
+        player.displayClientMessage(Component.literal("[AutoInvis] " + text), false);
     }
 
     private void reset(Minecraft client) {
