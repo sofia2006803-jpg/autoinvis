@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "autoinvis",
+	"version": "${version}",
+	"name": "Auto Invisibility",
+	"description": "Automatically drinks an invisibility potion shortly before the current effect ends.",
+	"authors": ["You"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.example.autoinvis.AutoInvisClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
